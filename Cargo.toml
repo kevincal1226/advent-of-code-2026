@@ -1,0 +1,15 @@
+[package]
+name = "advent-of-code-2026"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "aoc"
+
+[dependencies]
+itertools = "0.15.0"
+tap = "1.0.1"
+
+# Keep debug builds (and `cargo test`) reasonably fast for brute-force-y puzzles.
+[profile.dev]
+opt-level = 1

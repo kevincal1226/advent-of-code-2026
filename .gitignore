@@ -1,0 +1,12 @@
+/target
+# Advent of Code asks that puzzle inputs not be shared publicly.
+/inputs
+.aoc-session
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+*:Zone.Identifier
