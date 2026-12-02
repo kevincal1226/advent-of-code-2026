@@ -17,7 +17,11 @@ pub fn input(day: u8) -> String {
 }
 
 /// Loads the input for `day`, then runs and times both parts.
-pub fn run<A: Display, B: Display>(day: u8, part1: impl FnOnce(&str) -> A, part2: impl FnOnce(&str) -> B) {
+pub fn run<A: Display, B: Display>(
+    day: u8,
+    part1: impl FnOnce(&str) -> A,
+    part2: impl FnOnce(&str) -> B,
+) {
     let input = input(day);
     println!("Day {day:02}");
     timed("Part 1", || part1(&input));
