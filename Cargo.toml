@@ -8,6 +8,8 @@ name = "aoc"
 
 [dependencies]
 itertools = "0.15.0"
+multi-map = "1.3.0"
+multiset = "0.0.5"
 tap = "1.0.1"
 
 # Keep debug builds (and `cargo test`) reasonably fast for brute-force-y puzzles.
