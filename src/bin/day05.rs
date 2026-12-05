@@ -1,4 +1,4 @@
-use std::{collections::HashSet, iter::repeat_n};
+use std::{collections::HashSet, convert::identity, iter::repeat_n};
 
 use itertools::Itertools;
 use tap::Pipe;
@@ -19,20 +19,15 @@ fn part1(input: &str) -> usize {
     input
         .lines()
         .map(|line| line.as_bytes().to_vec())
-        .map(|line| {
-            if line.contains(&b'b') {
-                Operation::Backspace
-            } else if line.contains(&b'o') {
-                Operation::Oct
-            } else if line.contains(&b'*') {
-                Operation::Multiply((line[1] - b'0') as usize)
-            } else if line.contains(&b'/') {
-                Operation::Divide((line[1] - b'0') as usize)
-            } else if line.contains(&b'>') {
+        .map(|line| match line {
+            line if line.contains(&b'b') => Operation::Backspace,
+            line if line.contains(&b'o') => Operation::Oct,
+            line if line.contains(&b'*') => Operation::Multiply((line[1] - b'0') as usize),
+            line if line.contains(&b'/') => Operation::Divide((line[1] - b'0') as usize),
+            line if line.contains(&b'>') => {
                 Operation::Map((line[0] - b'0').to_string(), (line[3] - b'0').to_string())
-            } else {
-                Operation::Append((line[0] - b'0') as usize)
             }
+            _ => Operation::Append((line[0] - b'0') as usize),
         })
         .pipe(|it| repeat_n(it, 3))
         .multi_cartesian_product()
@@ -58,58 +53,40 @@ fn part2(input: &str) -> usize {
     input
         .lines()
         .map(|line| line.as_bytes().to_vec())
-        .map(|line| {
-            if line.contains(&b'b') {
-                Operation::Backspace
-            } else if line.contains(&b'o') {
-                Operation::Oct
-            } else if line.contains(&b'*') {
-                Operation::Multiply((line[1] - b'0') as usize)
-            } else if line.contains(&b'/') {
-                Operation::Divide((line[1] - b'0') as usize)
-            } else if line.contains(&b'>') {
+        .map(|line| match line {
+            line if line.contains(&b'b') => Operation::Backspace,
+            line if line.contains(&b'o') => Operation::Oct,
+            line if line.contains(&b'*') => Operation::Multiply((line[1] - b'0') as usize),
+            line if line.contains(&b'/') => Operation::Divide((line[1] - b'0') as usize),
+            line if line.contains(&b'>') => {
                 Operation::Map((line[0] - b'0').to_string(), (line[3] - b'0').to_string())
-            } else {
-                Operation::Append((line[0] - b'0') as usize)
             }
+            _ => Operation::Append((line[0] - b'0') as usize),
         })
         .collect_vec()
-        .pipe(move |ops| {
-            fn gp(ops: &Vec<Operation>, curr: usize, seen: &mut HashSet<usize>) -> HashSet<usize> {
-                if curr > 9999 || !seen.insert(curr) {
-                    HashSet::new()
-                } else {
-                    ops.iter().for_each(|op| match op {
-                        Operation::Backspace => {
-                            gp(ops, curr / 10, seen);
-                        }
-                        Operation::Oct => {
-                            gp(ops, format!("{:o}", curr).parse::<usize>().unwrap(), seen);
-                        }
+        .pipe(|v| (v, vec![0], HashSet::new()))
+        .pipe(move |(ops, mut stack, mut seen)| {
+            std::iter::from_fn(move || match stack.pop() {
+                Some(curr) => match curr {
+                    curr if curr <= 9999 && seen.insert(curr) => stack
+                        .extend(ops.iter().map(|op| match op {
+                            Operation::Backspace => curr / 10,
+                            Operation::Oct => format!("{:o}", curr).parse::<usize>().unwrap(),
+                            Operation::Map(from, to) => {
+                                curr.to_string().replace(from, to).parse::<usize>().unwrap()
+                            }
+                            Operation::Append(x) => curr * 10 + x,
+                            Operation::Multiply(mult) => curr * mult,
+                            Operation::Divide(div) => curr / div,
+                        }))
+                        .pipe(|_| Some(curr)),
 
-                        Operation::Map(from, to) => {
-                            gp(
-                                ops,
-                                curr.to_string().replace(from, to).parse::<usize>().unwrap(),
-                                seen,
-                            );
-                        }
-                        Operation::Append(x) => {
-                            gp(ops, curr * 10 + x, seen);
-                        }
-                        Operation::Multiply(mult) => {
-                            gp(ops, curr * mult, seen);
-                        }
-                        Operation::Divide(div) => {
-                            gp(ops, curr / div, seen);
-                        }
-                    });
-
-                    seen.clone()
-                }
-            }
-            gp(&ops, 0, &mut HashSet::new()).iter().sum()
+                    _ => Some(0), // so from_fn doesn't terminate early
+                },
+                None => None,
+            })
         })
+        .sum()
 }
 
 fn main() {
