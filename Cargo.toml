@@ -7,6 +7,7 @@ edition = "2024"
 name = "aoc"
 
 [dependencies]
+fix_fn = "1.0.2"
 itertools = "0.15.0"
 multi-map = "1.3.0"
 multiset = "0.0.5"

@@ -6,6 +6,7 @@ version = 4
 name = "advent-of-code-2026"
 version = "0.1.0"
 dependencies = [
+ "fix_fn",
  "itertools",
  "multi-map",
  "multiset",
@@ -17,6 +18,12 @@ name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+
+[[package]]
+name = "fix_fn"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "380f193e13417258cee0f6f750a1be449bfaa476874985fd6690be580086f7f1"
 
 [[package]]
 name = "itertools"
