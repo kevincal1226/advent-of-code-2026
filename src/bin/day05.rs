@@ -1,4 +1,4 @@
-use std::{collections::HashSet, convert::identity, iter::repeat_n};
+use std::{collections::HashSet, iter::repeat_n};
 
 use itertools::Itertools;
 use tap::Pipe;
