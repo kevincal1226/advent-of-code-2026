@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use itertools::Itertools;
 use phf::{Map, phf_map};
@@ -6,16 +6,11 @@ use tap::Pipe;
 
 const DAY: u8 = 6;
 
-const STARTING_POINTS: Map<usize, (usize, usize)> = phf_map! {
-    1usize =>(47,30),
-    2usize =>(29,59),
-    3usize => (56,35)
+const STARTING_POINTS: Map<i64, (i64, i64)> = phf_map! {
+    1i64 =>(47i64,30i64),
+    2 =>(29,59),
+    3 => (56,35)
 };
-// const STARTING_POINTS: Map<usize, (usize, usize)> = phf_map! {
-//     1usize =>(11,20),
-//     2usize =>(10,22),
-//     3usize => (12,20)
-// };
 
 fn part1(input: &str) -> usize {
     input
@@ -104,7 +99,7 @@ fn part2(input: &str) -> usize {
                 .map(|nodes| {
                     nodes
                         .split(",")
-                        .map(|s| s.parse::<usize>().unwrap())
+                        .map(|s| s.parse::<i64>().unwrap())
                         .collect_vec()
                 })
                 .array_combinations::<2>()
@@ -115,15 +110,14 @@ fn part2(input: &str) -> usize {
                         .flatten()
                         .collect_vec()
                 })
-                .collect::<Vec<Vec<(usize, usize)>>>()
+                .collect::<Vec<Vec<(i64, i64)>>>()
         })
         .flatten()
         .flatten()
         .unique()
         .into_group_map()
         .into_iter()
-        // .map(move |(k, v)| (k, BTreeSet::<usize>::from_iter(v)))
-        .collect::<HashMap<usize, Vec<usize>>>();
+        .collect::<HashMap<i64, Vec<i64>>>();
 
     let corners = adjlist
         .iter()
@@ -134,7 +128,7 @@ fn part2(input: &str) -> usize {
         .into_iter()
         .cartesian_product([[(0, 1), (1, 0)], [(1, 0), (0, 1)]].into_iter())
     {
-        let mut coordinates: HashMap<usize, (usize, usize)> = HashMap::new();
+        let mut coordinates: HashMap<i64, (i64, i64)> = HashMap::new();
         coordinates.insert(start_corner, (0, 0));
         adjlist[&start_corner]
             .iter()
@@ -158,12 +152,63 @@ fn part2(input: &str) -> usize {
                             .unwrap();
                     }
                 }
+
+                while let Some((vertex, neighbors)) = adjlist
+                    .iter()
+                    .filter(|(vertex, neighbors)| {
+                        !coordinates.contains_key(vertex)
+                            && neighbors
+                                .iter()
+                                .filter(|n| coordinates.contains_key(n))
+                                .count()
+                                == 2
+                    })
+                    .next()
+                {
+                    let known_coordinates = neighbors
+                        .iter()
+                        .filter_map(|n| {
+                            if coordinates.contains_key(n) {
+                                Some(coordinates[n])
+                            } else {
+                                None
+                            }
+                        })
+                        .collect_vec();
+
+                    let max_x = known_coordinates
+                        .iter()
+                        .max_by(|a, b| a.0.cmp(&b.0))
+                        .unwrap()
+                        .0;
+                    let max_y = known_coordinates
+                        .iter()
+                        .max_by(|a, b| a.1.cmp(&b.1))
+                        .unwrap()
+                        .1;
+
+                    coordinates.insert(*vertex, (max_x, max_y));
+                }
             });
 
-        println!("{:?}", coordinates);
-        // go one way, then go the other way
-        // then iterate through the adjlist, updating ones who have exactly 2 "previous", take the
-        // max of their x,y coordinates of their parents
+        if let Ok(offset) = STARTING_POINTS
+            .entries()
+            .map(|(point, location)| {
+                (
+                    location.0 - coordinates[point].0,
+                    location.1 - coordinates[point].1,
+                )
+            })
+            .all_equal_value()
+        {
+            println!(
+                "{:?}",
+                (
+                    coordinates[&2026].0 + offset.0,
+                    coordinates[&2026].1 + offset.1
+                )
+            );
+        }
     }
     69
 }
@@ -188,7 +233,7 @@ mod tests {
 
     #[test]
     fn part1_example() {
-        // assert_eq!(part1(EXAMPLE), 0);
+        assert_eq!(part1(EXAMPLE), 0);
     }
 
     #[test]
