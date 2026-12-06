@@ -137,9 +137,9 @@ fn part2(input: &str) -> usize {
         .cartesian_product([((0, 1), (1, 0)), ((1, 0), (0, 1))].into_iter())
     {
         let mut curr_adjlist = adjlist.clone();
-        // we'll add some artificial connections to all corner edges with their coordinates tracked,
-        // and then gradually build the list of coordinates from there, then verifying the
-        // coordinates of 1, 2, and 3
+        // go one way, then go the other way
+        // then iterate through the adjlist, updating ones who have exactly 2 "previous", take the
+        // max of their x,y coordinates of their parents
     }
     69
 }
