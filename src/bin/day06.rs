@@ -122,21 +122,45 @@ fn part2(input: &str) -> usize {
         .unique()
         .into_group_map()
         .into_iter()
-        .map(move |(k, v)| (k, BTreeSet::<usize>::from_iter(v)))
-        .collect::<HashMap<usize, BTreeSet<usize>>>();
+        // .map(move |(k, v)| (k, BTreeSet::<usize>::from_iter(v)))
+        .collect::<HashMap<usize, Vec<usize>>>();
 
     let corners = adjlist
         .iter()
         .filter_map(|(k, v)| if v.len() == 2 { Some(*k) } else { None })
         .collect_vec();
 
-    let mut coords: HashMap<usize, (usize, usize)> = HashMap::new();
-
-    for (start_corner, (first_delta, second_delta)) in corners
+    for (start_corner, deltas) in corners
         .into_iter()
-        .cartesian_product([((0, 1), (1, 0)), ((1, 0), (0, 1))].into_iter())
+        .cartesian_product([[(0, 1), (1, 0)], [(1, 0), (0, 1)]].into_iter())
     {
-        let mut curr_adjlist = adjlist.clone();
+        let mut coordinates: HashMap<usize, (usize, usize)> = HashMap::new();
+        coordinates.insert(start_corner, (0, 0));
+        adjlist[&start_corner]
+            .iter()
+            .zip(deltas)
+            .for_each(|(next, delta)| {
+                let mut curr = *next;
+                let mut curr_coords = delta;
+
+                loop {
+                    coordinates.insert(curr, curr_coords);
+                    curr_coords.0 += delta.0;
+                    curr_coords.1 += delta.1;
+
+                    if adjlist[&curr].len() == 2 {
+                        break;
+                    } else {
+                        curr = *adjlist[&curr]
+                            .iter()
+                            .filter(|a| adjlist[a].len() < 4 && !coordinates.contains_key(a))
+                            .next()
+                            .unwrap();
+                    }
+                }
+            });
+
+        println!("{:?}", coordinates);
         // go one way, then go the other way
         // then iterate through the adjlist, updating ones who have exactly 2 "previous", take the
         // max of their x,y coordinates of their parents
