@@ -235,10 +235,10 @@ mod tests {
 
     const EXAMPLE: &str = "\
 A is at 0,0
-B is at 2,2
+B is +2,+2 from C
+A is between B and C
+B is between A and C
 C is between A and B
-C is between E and D
-D is at 2,2
 ";
 
     #[test]
